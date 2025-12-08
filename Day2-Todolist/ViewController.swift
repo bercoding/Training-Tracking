@@ -25,6 +25,10 @@ final class ViewController: UIViewController {
 
     var disposeBag = DisposeBag()
     var reactor: TodolistReactor!
+    
+    // MARK: - Router
+    
+    var router: Router!
 
     // MARK: - Life cycle
 
@@ -33,6 +37,9 @@ final class ViewController: UIViewController {
         setupUI()
         setupLayout()
 
+        // Setup Router (Navigation)
+        setupRouter()
+        
         // Inject reactor từ DI Container
         setupReactor()
         bind(reactor: reactor)
@@ -40,10 +47,15 @@ final class ViewController: UIViewController {
     
     // MARK: - Dependency Injection
     
+    private func setupRouter() {
+        // Setup Router để quản lý navigation
+        router = TodoRouter(navigationController: navigationController)
+    }
+    
     private func setupReactor() {
         let container = DIContainer.shared
         
-        // Lấy service từ container
+        // Lấy service từ container (đã được đăng ký bởi TodoInstaller)
         let service = container.resolve(TodoServiceType.self)
         
         // Tạo reactor với service đã được inject
@@ -142,17 +154,43 @@ final class ViewController: UIViewController {
             .distinctUntilChanged { lhs, rhs in
                 lhs.map(\.currentState) == rhs.map(\.currentState)
             }
-            .bind(to: tableView.rx.items(cellIdentifier: "Cell")) { _, itemReactor, cell in
+            .bind(to: tableView.rx.items(cellIdentifier: "Cell")) { [weak self] index, itemReactor, cell in
                 let state = itemReactor.currentState
                 cell.textLabel?.text = state.content
-                cell.accessoryType = state.isCompleted ? .checkmark : .none
+                cell.selectionStyle = .default
+                
+                // Thêm checkbox vào cell
+                if cell.accessoryView == nil {
+                    let checkbox = UIButton(type: .system)
+                    checkbox.setImage(UIImage(systemName: "square"), for: .normal)
+                    checkbox.setImage(UIImage(systemName: "checkmark.square.fill"), for: .selected)
+                    checkbox.frame = CGRect(x: 0, y: 0, width: 30, height: 30)
+                    checkbox.tag = index
+                    checkbox.addTarget(self, action: #selector(self?.checkboxTapped(_:)), for: .touchUpInside)
+                    cell.accessoryView = checkbox
+                }
+                
+                // Update checkbox state
+                if let checkbox = cell.accessoryView as? UIButton {
+                    checkbox.isSelected = state.isCompleted
+                    checkbox.tag = index
+                }
             }
             .disposed(by: disposeBag)
-
-        // Action: toggle khi chọn cell
+        
+        // Action: Navigate to detail khi chọn cell
         tableView.rx.itemSelected
-            .map { TodolistReactor.Action.toggle($0) }
-            .bind(to: reactor.action)
+            .subscribe(onNext: { [weak self] indexPath in
+                guard let self = self else { return }
+                self.tableView.deselectRow(at: indexPath, animated: true)
+                
+                // Lấy todoId từ reactor
+                if indexPath.row < self.reactor.currentState.itemReactors.count {
+                    let itemReactor = self.reactor.currentState.itemReactors[indexPath.row]
+                    let todoId = itemReactor.currentState.id
+                    self.router.navigate(to: .detail(id: todoId))
+                }
+            })
             .disposed(by: disposeBag)
 
         // Action: xoá khi swipe to delete
@@ -196,6 +234,16 @@ final class ViewController: UIViewController {
                 }
             })
             .disposed(by: disposeBag)
+    }
+    
+    // MARK: - Actions
+    
+    @objc private func checkboxTapped(_ sender: UIButton) {
+        let index = sender.tag
+        guard index < reactor.currentState.itemReactors.count else { return }
+        
+        let indexPath = IndexPath(row: index, section: 0)
+        reactor.action.onNext(.toggle(indexPath))
     }
 }
 

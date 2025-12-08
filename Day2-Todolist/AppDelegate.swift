@@ -25,11 +25,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     private func setupDependencies() {
         let container = DIContainer.shared
         
-        // Đăng ký TodoService
-        // Khi cần TodoServiceType, container sẽ tạo TodoService()
-        container.register({ TodoService() }, for: TodoServiceType.self)
+        // Sử dụng Installer Pattern
+        // Mỗi feature có installer riêng để quản lý dependencies
+        TodoInstaller().install(container: container)
         
-        print("DI Container đã được setup")
+        // Nếu có feature khác, thêm ở đây:
+        // UserInstaller().install(container: container)
+        // AuthInstaller().install(container: container)
+        
+        print("DI Container đã được setup với Installer Pattern")
     }
 
     // MARK: UISceneSession Lifecycle

@@ -1,0 +1,88 @@
+# SwiftLint Configuration File
+# https://github.com/realm/SwiftLint
+
+# Các rules được bật/tắt
+disabled_rules:
+  - trailing_whitespace  # Cho phép trailing whitespace (tùy chọn)
+  - line_length         # Tắt line_length để linh hoạt hơn
+
+# Các rules được bật (mặc định)
+opt_in_rules:
+  - empty_count                    # Kiểm tra empty count
+  - empty_string                   # Kiểm tra empty string
+  - first_where                    # Ưu tiên first(where:) thay vì filter.first
+  - force_unwrapping               # Cảnh báo force unwrapping
+  - implicitly_unused_optional_binding  # Cảnh báo optional binding không dùng
+  - operator_usage_whitespace      # Kiểm tra spacing quanh operators
+  - overridden_super_call           # Kiểm tra gọi super trong override
+  - prohibited_super_call          # Cấm một số super call
+  - redundant_nil_coalescing       # Cảnh báo nil coalescing thừa
+  - redundant_type_annotation      # Cảnh báo type annotation thừa
+  - single_test_class              # Kiểm tra test class
+  - sorted_first_last              # Ưu tiên sorted().first thay vì sort().first
+  - static_operator                # Kiểm tra static operators
+  - strong_iboutlet                 # IBOutlet phải strong
+  - toggle_bool                     # Ưu tiên toggle() thay vì = !value
+  - unneeded_parentheses_in_closure_argument  # Bỏ parentheses thừa trong closure
+  - vertical_parameter_alignment_on_call  # Căn thẳng parameters
+  - yoda_condition                  # Tránh yoda condition (if 5 == x)
+
+# Các rules bị tắt hoàn toàn
+disabled_rules:
+  - todo                            # Cho phép TODO comments
+  - fixme                           # Cho phép FIXME comments
+
+# Cấu hình rules cụ thể
+line_length:
+  warning: 120
+  error: 200
+  ignores_function_declarations: true
+  ignores_comments: true
+  ignores_urls: true
+
+function_body_length:
+  warning: 100
+  error: 200
+
+function_parameter_count:
+  warning: 6
+  error: 8
+
+type_body_length:
+  warning: 300
+  error: 500
+
+file_length:
+  warning: 500
+  error: 1000
+
+cyclomatic_complexity:
+  warning: 10
+  error: 20
+
+nesting:
+  type_level: 2
+  function_level: 3
+
+# Các file/thư mục bị bỏ qua
+excluded:
+  - Pods
+  - .build
+  - DerivedData
+  - Day2-Todolist.xcodeproj
+  - Day2-Todolist.xcworkspace
+  - Day2_Todolist.xcdatamodeld
+  - Base.lproj
+  - Assets.xcassets
+
+# Các identifier được phép (tránh warning)
+allowed_identifiers:
+  - id
+  - vc
+  - rx
+  - lhs
+  - rhs
+
+# Reporter (format output)
+reporter: "xcode"
+
