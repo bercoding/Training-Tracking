@@ -11,9 +11,7 @@ import RxSwift
 import RxCocoa
 
 
-final class ViewController: UIViewController, View {
-
-    typealias Reactor = TodolistReactor
+final class ViewController: UIViewController {
 
     // MARK: - UI
 
@@ -26,6 +24,7 @@ final class ViewController: UIViewController, View {
     // MARK: - ReactorKit
 
     var disposeBag = DisposeBag()
+    var reactor: TodolistReactor!
 
     // MARK: - Life cycle
 
@@ -34,8 +33,27 @@ final class ViewController: UIViewController, View {
         setupUI()
         setupLayout()
 
-        // Inject reactor
-        self.reactor = TodolistReactor()
+        // Inject reactor từ DI Container
+        setupReactor()
+        bind(reactor: reactor)
+    }
+    
+    // MARK: - Dependency Injection
+    
+    private func setupReactor() {
+        let container = DIContainer.shared
+        
+        // Lấy service từ container
+        let service = container.resolve(TodoServiceType.self)
+        
+        // Tạo reactor với service đã được inject
+        self.reactor = TodolistReactor(service: service)
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // Load data khi view xuất hiện
+        reactor.action.onNext(.load)
     }
 
     // MARK: - Setup UI
@@ -100,13 +118,6 @@ final class ViewController: UIViewController, View {
     // MARK: - ReactorKit Binding
 
     func bind(reactor: TodolistReactor) {
-        // Action: load data khi view xuất hiện
-        rx.viewDidAppear
-            .take(1)
-            .map { _ in TodolistReactor.Action.load }
-            .bind(to: reactor.action)
-            .disposed(by: disposeBag)
-
         // Action: thêm mới
         addButton.rx.tap
             .withLatestFrom(inputTextField.rx.text.orEmpty)
@@ -128,7 +139,9 @@ final class ViewController: UIViewController, View {
         // Binding danh sách itemReactors -> tableView
         reactor.state
             .map { $0.itemReactors }
-            .distinctUntilChanged { $0.map(\.currentState) == $1.map(\.currentState) }
+            .distinctUntilChanged { lhs, rhs in
+                lhs.map(\.currentState) == rhs.map(\.currentState)
+            }
             .bind(to: tableView.rx.items(cellIdentifier: "Cell")) { _, itemReactor, cell in
                 let state = itemReactor.currentState
                 cell.textLabel?.text = state.content

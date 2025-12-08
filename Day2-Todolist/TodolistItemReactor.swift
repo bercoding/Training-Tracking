@@ -3,7 +3,7 @@ import RxSwift
 
 class TodoItemReactor: Reactor {
     // State của một mục công việc
-    struct State {
+    struct State: Equatable {
         var id: String
         var content: String
         var isCompleted: Bool

@@ -14,8 +14,22 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // Setup Dependency Injection
+        setupDependencies()
+        
         return true
+    }
+    
+    // MARK: - Dependency Injection Setup
+    
+    private func setupDependencies() {
+        let container = DIContainer.shared
+        
+        // Đăng ký TodoService
+        // Khi cần TodoServiceType, container sẽ tạo TodoService()
+        container.register({ TodoService() }, for: TodoServiceType.self)
+        
+        print("DI Container đã được setup")
     }
 
     // MARK: UISceneSession Lifecycle
