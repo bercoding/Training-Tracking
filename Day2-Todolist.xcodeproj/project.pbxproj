@@ -10,6 +10,7 @@
 		C4F3F9902EE16BB600A7A807 /* RxCocoa in Frameworks */ = {isa = PBXBuildFile; productRef = C4F3F98F2EE16BB600A7A807 /* RxCocoa */; };
 		C4F3F9922EE16BB700A7A807 /* RxSwift in Frameworks */ = {isa = PBXBuildFile; productRef = C4F3F9912EE16BB700A7A807 /* RxSwift */; };
 		C4F3F9952EE16D9200A7A807 /* ReactorKit in Frameworks */ = {isa = PBXBuildFile; productRef = C4F3F9942EE16D9200A7A807 /* ReactorKit */; };
+		C4F3F9B92EE680AB00A7A807 /* SnapKit in Frameworks */ = {isa = PBXBuildFile; productRef = C4F3F9B82EE680AB00A7A807 /* SnapKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -43,6 +44,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C4F3F9922EE16BB700A7A807 /* RxSwift in Frameworks */,
+				C4F3F9B92EE680AB00A7A807 /* SnapKit in Frameworks */,
 				C4F3F9952EE16D9200A7A807 /* ReactorKit in Frameworks */,
 				C4F3F9902EE16BB600A7A807 /* RxCocoa in Frameworks */,
 			);
@@ -90,6 +92,7 @@
 				C4F3F98F2EE16BB600A7A807 /* RxCocoa */,
 				C4F3F9912EE16BB700A7A807 /* RxSwift */,
 				C4F3F9942EE16D9200A7A807 /* ReactorKit */,
+				C4F3F9B82EE680AB00A7A807 /* SnapKit */,
 			);
 			productName = "Day2-Todolist";
 			productReference = C4F3F9732EE16A5B00A7A807 /* Day2-Todolist.app */;
@@ -122,6 +125,7 @@
 			packageReferences = (
 				C4F3F98E2EE16BB600A7A807 /* XCRemoteSwiftPackageReference "RxSwift" */,
 				C4F3F9932EE16D9200A7A807 /* XCRemoteSwiftPackageReference "ReactorKit" */,
+				C4F3F9B72EE680AB00A7A807 /* XCRemoteSwiftPackageReference "SnapKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C4F3F9742EE16A5B00A7A807 /* Products */;
@@ -371,6 +375,14 @@
 				kind = branch;
 			};
 		};
+		C4F3F9B72EE680AB00A7A807 /* XCRemoteSwiftPackageReference "SnapKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SnapKit/SnapKit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.7.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -388,6 +400,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C4F3F9932EE16D9200A7A807 /* XCRemoteSwiftPackageReference "ReactorKit" */;
 			productName = ReactorKit;
+		};
+		C4F3F9B82EE680AB00A7A807 /* SnapKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C4F3F9B72EE680AB00A7A807 /* XCRemoteSwiftPackageReference "SnapKit" */;
+			productName = SnapKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

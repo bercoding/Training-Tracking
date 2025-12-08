@@ -9,6 +9,7 @@ import UIKit
 import ReactorKit
 import RxSwift
 import RxCocoa
+import SnapKit
 
 final class TodoDetailViewController: UIViewController {
     
@@ -111,67 +112,79 @@ final class TodoDetailViewController: UIViewController {
         contentView.addSubview(completedSwitch)
         contentView.addSubview(saveButton)
         contentView.addSubview(deleteButton)
-        
-        // Auto Layout
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-        contentView.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        contentTextView.translatesAutoresizingMaskIntoConstraints = false
-        completedLabel.translatesAutoresizingMaskIntoConstraints = false
-        completedSwitch.translatesAutoresizingMaskIntoConstraints = false
-        saveButton.translatesAutoresizingMaskIntoConstraints = false
-        deleteButton.translatesAutoresizingMaskIntoConstraints = false
     }
     
     private func setupLayout() {
-        let guide = view.safeAreaLayoutGuide
+        // ScrollView - sử dụng makeConstraints với SafeArea
+        scrollView.snp.makeConstraints { make in
+            make.top.equalTo(view.safeAreaLayoutGuide)  // SafeArea
+            make.leading.trailing.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide)  // SafeArea
+        }
         
-        NSLayoutConstraint.activate([
-            // ScrollView
-            scrollView.topAnchor.constraint(equalTo: guide.topAnchor),
-            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: guide.bottomAnchor),
-            
-            // ContentView
-            contentView.topAnchor.constraint(equalTo: scrollView.topAnchor),
-            contentView.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
-            contentView.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
-            contentView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
-            contentView.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
-            
-            // Title Label
-            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 20),
-            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            
-            // Content TextView
-            contentTextView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 8),
-            contentTextView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            contentTextView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            contentTextView.heightAnchor.constraint(equalToConstant: 200),
-            
-            // Completed Label
-            completedLabel.topAnchor.constraint(equalTo: contentTextView.bottomAnchor, constant: 24),
-            completedLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            
-            // Completed Switch
-            completedSwitch.centerYAnchor.constraint(equalTo: completedLabel.centerYAnchor),
-            completedSwitch.leadingAnchor.constraint(equalTo: completedLabel.trailingAnchor, constant: 12),
-            
-            // Save Button
-            saveButton.topAnchor.constraint(equalTo: completedLabel.bottomAnchor, constant: 32),
-            saveButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            saveButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            saveButton.heightAnchor.constraint(equalToConstant: 50),
-            
-            // Delete Button
-            deleteButton.topAnchor.constraint(equalTo: saveButton.bottomAnchor, constant: 16),
-            deleteButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            deleteButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            deleteButton.heightAnchor.constraint(equalToConstant: 50),
-            deleteButton.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -20)
-        ])
+        // ContentView
+        contentView.snp.makeConstraints { make in
+            make.top.leading.trailing.bottom.equalToSuperview()
+            make.width.equalTo(scrollView)  // Quan trọng cho ScrollView
+        }
+        
+        // Title Label
+        titleLabel.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(20)
+            make.leading.trailing.equalToSuperview().inset(16)
+        }
+        
+        // Content TextView - với priority
+        contentTextView.snp.makeConstraints { make in
+            make.top.equalTo(titleLabel.snp.bottom).offset(8)
+            make.leading.trailing.equalToSuperview().inset(16)
+            make.height.equalTo(200).priority(.high)  // Priority cao
+            make.height.greaterThanOrEqualTo(100).priority(.required)  // Minimum height
+        }
+        
+        // Completed Label
+        completedLabel.snp.makeConstraints { make in
+            make.top.equalTo(contentTextView.snp.bottom).offset(24)
+            make.leading.equalToSuperview().offset(16)
+        }
+        
+        // Completed Switch
+        completedSwitch.snp.makeConstraints { make in
+            make.centerY.equalTo(completedLabel)
+            make.leading.equalTo(completedLabel.snp.trailing).offset(12)
+        }
+        
+        // Save Button
+        saveButton.snp.makeConstraints { make in
+            make.top.equalTo(completedLabel.snp.bottom).offset(32)
+            make.leading.trailing.equalToSuperview().inset(16)
+            make.height.equalTo(50)
+        }
+        
+        // Delete Button
+        deleteButton.snp.makeConstraints { make in
+            make.top.equalTo(saveButton.snp.bottom).offset(16)
+            make.leading.trailing.equalToSuperview().inset(16)
+            make.height.equalTo(50)
+            make.bottom.equalToSuperview().offset(-20)  // Bottom constraint cho ScrollView
+        }
+    }
+    
+    // MARK: - Update Constraints (ví dụ khi cần thay đổi layout)
+    
+    private func updateTextViewHeight(isExpanded: Bool) {
+        // updateConstraints: Chỉ cập nhật constraints hiện có
+        contentTextView.snp.updateConstraints { make in
+            if isExpanded {
+                make.height.equalTo(300).priority(.high)
+            } else {
+                make.height.equalTo(200).priority(.high)
+            }
+        }
+        
+        UIView.animate(withDuration: 0.3) {
+            self.view.layoutIfNeeded()
+        }
     }
     
     // MARK: - Binding
